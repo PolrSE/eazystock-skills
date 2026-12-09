@@ -1,0 +1,16 @@
+{
+  "name": "eazystock-skills",
+  "owner": {
+    "name": "Polr AB"
+  },
+  "metadata": {
+    "description": "Polrs skills för EazyStock (Syncron): domänmodell, prognos, orderförslag, larm, integration, ES-webben, parameteranalys och utbildning av användare."
+  },
+  "plugins": [
+    {
+      "name": "eazystock-skills",
+      "source": "./",
+      "description": "EazyStock för konsulter och slutanvändare: prognos, lagerpolicy, påfyllnad, förklaring av orderförslag, larm, filintegration, navigering i ES-webben, analys av överlager med parameterförslag och guidad utbildning i gränssnittet."
+    }
+  ]
+}
