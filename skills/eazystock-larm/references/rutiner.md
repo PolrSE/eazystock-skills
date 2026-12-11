@@ -43,7 +43,9 @@ kontroll men sällan en åtgärd.
 ### Large positive trend och Large negative trend
 
 - **Betyder:** trenden, i procent av prognosnivån, är större än gränsen *Large positive/negative trend alert limit
-  factor*.
+  factor*. Prognosnivån är kolumnen *Est. of dmd.* i Item alerts. Den finns inte i `/api/es/items/entries/`, och
+  trend / (forecastForNextYear / 12) ger ett annat tal: med trenddämpning är F12/12 lägre än nivån vid negativ trend
+  och högre vid positiv. Verifierat i NES 26.20.0: alla negativa trendlarm låg på trend / *Est. of dmd.* ≥ gränsen.
 - **Tolka:** larmet är viktigast vid lång ledtid, där trenden hinner få stor effekt på orderförslaget. Se efter om
   trenden bärs av en enda topp eller dal, av säsong som inte fångats eller av en verklig förändring.
 - **Gör:**
