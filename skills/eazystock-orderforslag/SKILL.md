@@ -28,6 +28,33 @@ Skriptet kontrollerar det också och säger till om sidan är fel. Skriv alltid 
 från. I Classic, eller när Go är spärrat, läses förslaget inte (`forslag` saknas). Säg då att raden i *Recommended
 orders* inte är läst, och läs den i Classic om frågan gäller antalet.
 
+## Recept: viktigaste orderförslagen
+
+För "vilka orderförslag är viktigast?" eller "vad ska jag köpa först?".
+
+1. **Kontrollera att kunden använder ES orderförslag.** Vissa kunder tar bara prognosen (och ibland buffertlagret)
+   från ES och planerar inköpen i affärssystemet. Då styr Recommended orders inte inköpet, och svaret ska säga det.
+2. **Classic:** öppna *Recommended orders* (`/views/orderlinerecommendations/orderlinerecommendations.xhtml`). Status
+   är förvald till *Pending*. Kör `classic.js` (eazystock-webb) och:
+   ```js
+   esk.start(async e => {
+     await e.sok();
+     const sum = await e.summering();
+     await e.sortera('Cov. at due', 'asc'); const bradskande = e.tabell().rader.slice(0, 25);
+     await e.sortera('Value', 'desc');      const storst = e.tabell().rader.slice(0, 25);
+     return { sum, bradskande, storst };
+   })
+   ```
+   Bläddra inte igenom alla sidor för en topplista. *Cov. at due* är täckningen i dagar när ordern kommer fram:
+   negativt betyder brist före leverans. Sortera stigande ger de mest brådskande först. Många rader har bara några
+   kronors värde, så väg samman de två listorna: brist före leverans i VAU-klass A–B och höga belopp först.
+3. **Go (Evolution UI):** *Order lines* har samma uppgifter i AG Grid. Läs med `las-go-tabell.js`. Sortering i Go
+   är inte provkörd.
+4. **Djupläs de tre till fem viktigaste** med `las-orderforslag.js` (API-läge med `ID` från artikellänken) och
+   förklara dem enligt stegen nedan.
+5. **Svara** med summeringen (antal rader och totalt värde), listan med varför varje rad är viktig, vad som bör
+   kontrolleras (leverantör saknas, `(Saknas)` med runda värden, orimligt stora belopp) och i vilket läge du läste.
+
 ## 1. Hitta artikeln
 
 Item details i Go har adressen `/go/item-details?id=<id>`. `id` är ES interna id, inte artikelkoden.

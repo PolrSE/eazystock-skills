@@ -249,13 +249,21 @@ Läs av med `esk.status()` tills `klar` är `true`. I Worksheet ger `esk.start(e
 flikar, även nästlade, per fliksökväg. Flikar som heter lika får nummer, t.ex. `Forecast#2`. Kör skriptet igen efter
 varje navigering.
 
-Spärren: `klicka` tar bara Search, Clear, Advanced search, flikar, bläddring, "Click to show full summary" och
-stäng/avbryt. Allt annat (Save, Update, Export, Single item processing, Changelog …) ger ett fel. Gå inte runt
+**Sortera i stället för att bläddra.** Frågor om "störst", "viktigast", "mest bråttom" eller "först" löses med
+`e.sortera('Value', 'desc')` och sida 1. Sorteringen görs på servern över alla rader, så sida 1 är den riktiga
+toppen. `allaSidor` klickar en gång per sida; använd den bara när du behöver alla rader (räkna, gruppera). Säg till
+användaren innan du bläddrar igenom många sidor.
+
+**"Working…"**: ES visar en toast (`.toast-message`) medan den arbetar. Den ligger ofta kvar cirka en sekund efter
+att svaret har kommit. Skriptet väntar tills den är borta. Läs aldrig av tabellen medan den syns.
+
+Spärren: `klicka` tar bara Search, Clear, Advanced search, flikar, bläddring, kolumnsortering, "Click to show full
+summary" och stäng/avbryt. Allt annat (Save, Update, Export, Single item processing, Changelog …) ger ett fel. Gå inte runt
 spärren. Behöver något annat klickas: fråga användaren och klicka manuellt efter ett uttryckligt ok. Skriptet ändrar
 sökfiltren, och Classic minns dem för användaren, så säg vilka filter du lämnat kvar.
 
 Uppmätt i NES 26.20.0 (inbyggda webbläsaren): filter, sökning och summering i Item alerts tog 3 s, att bläddra 6
-sidor 4 s, och alla 6 flikar i Worksheet 6 s. Datumintervall, flerval och sökbara listfält (`data-searchable`, t.ex.
+sidor 4 s, sökning plus två sorteringar i Recommended orders (485 rader) 9 s mot cirka 20 s för att bläddra alla 10 sidor, och alla 6 flikar i Worksheet 6 s. Datumintervall, flerval och sökbara listfält (`data-searchable`, t.ex.
 Warehouse och Demand type) fungerar också. Att välja i en sökbar lista tar 1–2,5 s per värde, eftersom listan
 hämtar alternativen från servern. I sökbara listor returnerar `filter` och `falt` ibland id:t (t.ex. `ERRATIC`) i
 stället för texten. Skriptet bygger på starta-och-läs-av-mönstret ovan och är inte provat i Claude in Chrome.

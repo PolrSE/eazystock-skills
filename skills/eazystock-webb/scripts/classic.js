@@ -12,6 +12,9 @@
 //   datum(etikett, från, till)    datumintervall, YYYYMMDD
 //   sok() / rensa()               klickar Search / Clear och väntar in svaret
 //   summering()                   klickar "Click to show full summary" och returnerar texten
+//   sortera(kolumn, riktning)     sorterar tabellen på en kolumnrubrik, 'desc' (standard) eller 'asc'. Sorteringen sker
+//                                 på servern över alla rader och visar sida 1. Använd den för "största", "viktigaste",
+//                                 "först" i stället för allaSidor: ett eller två klick i stället för ett per sida.
 //   flik(namn)                    byter flik, även nästlad: 'Forecasting › Statistical forecast'. Heter två
 //                                 flikar lika, ange nummer: 'Forecast#2'
 //   flikar()                      flikarna på sidan och vilken som är aktiv
@@ -81,6 +84,12 @@
       if (Date.now() - t0 > TIMEOUT_MS) throw new Error('ES svarade inte inom 60 s');
       await sov(50);
     }
+    // ES visar toasten "Working…" (.toast-message) medan den arbetar. Den kan ligga kvar en stund efter AJAX-svaret
+    // (sortering i Recommended orders: tabellen klar efter 0,9 s, toasten borta efter 2 s). Vänta tills den är borta.
+    while ([...document.querySelectorAll('.toast-message')].some(e => synlig(e) && /working/i.test(e.textContent))) {
+      if (Date.now() - t0 > TIMEOUT_MS) throw new Error('ES visade "Working…" i mer än 60 s');
+      await sov(100);
+    }
     if (document.querySelector('form[action*="login"], #loginForm')) throw new Error('Sessionen har gått ut. Be användaren logga in igen.');
   };
 
@@ -92,7 +101,7 @@
   const FORBJUDET = /save|accept|delete|remove|create|add|apply|start|send|export|approve|update|recalc|place|confirm|import|upload|submit|reject|release|^ok$|^yes$/i;
   const knappText = el => ren(el.innerText || el.textContent) || ren(el.getAttribute('title')) || ren(el.getAttribute('aria-label'));
   const arTillaten = el => {
-    if (el.matches('.tab-item, .dt-page, .dt-page-first, .dt-page-prev, .dt-page-next, .dt-page-last')) return true;
+    if (el.matches('.tab-item, .dt-page, .dt-page-first, .dt-page-prev, .dt-page-next, .dt-page-last, .dt-sort-action')) return true;
     if (el.id && /:actions:(search|clear)$|:expandTotals$|:advancedSearch$/.test(el.id)) return true;
     const t = knappText(el);
     return !!t && !FORBJUDET.test(t) && TILLATET.some(r => r.test(t));
@@ -270,6 +279,24 @@
     while (/working/i.test(summeringText(huvudtabell())) && Date.now() - t0 < TIMEOUT_MS) await sov(200);
     return summeringText(huvudtabell());
   };
+  // Kolumnsortering: rubriken har en knapp span.dt-sort-action med klassen unsorted, asc eller desc. Ett klick ger asc,
+  // nästa desc. Sorteringen görs på servern för hela urvalet och tabellen går till sida 1. Verifierat i NES 26.20.0
+  // (Recommended orders, kolumnen Value).
+  const sortera = async (kolumn, riktning = 'desc') => {
+    if (!/^(asc|desc)$/.test(riktning)) throw new Error("riktning ska vara 'asc' eller 'desc'");
+    const t = huvudtabell();
+    if (!t) throw new Error('Ingen tabell. Klicka Search först.');
+    const rubrikRad = t.tHead.rows[t.tHead.rows.length - 1];
+    const ths = [...rubrikRad.cells].filter(th => th.querySelector('.dt-sort-action'));
+    const th = ths.find(x => lika(x.textContent, kolumn)) || ths.find(x => ren(x.textContent).toLowerCase().startsWith(String(kolumn).toLowerCase()));
+    if (!th) throw new Error(`Ingen sorterbar kolumn: ${kolumn}. Sorterbara: ${ths.map(x => ren(x.textContent)).filter(Boolean).join(', ')}`);
+    const id = th.querySelector('.dt-sort-action').id;
+    const lage = () => { const k = document.getElementById(id); return k ? (k.classList.contains('desc') ? 'desc' : k.classList.contains('asc') ? 'asc' : 'unsorted') : 'saknas'; };
+    for (let i = 0; i < 3 && lage() !== riktning; i++) await klicka(document.getElementById(id));
+    if (lage() !== riktning) throw new Error(`Kolumnen ${kolumn} blev ${lage()}, inte ${riktning}`);
+    const tb = tabell();
+    return { kolumn: ren(th.textContent), riktning, summering: tb.summering, raderPaSidan: tb.rader.length };
+  };
   const allaSidor = async (maxRader = 2000) => {
     const forsta = document.querySelector('.dt-pager .dt-page-first');
     if (forsta && !forsta.classList.contains('disabled')) await klicka(forsta);
@@ -336,7 +363,7 @@
     return ut;
   };
   // ---- Start och avläsning ----
-  const api = { filter, datum, sok, rensa, summering, flik, flikar, falt: () => falt(), allaFlikar, tabell, allaSidor, klicka };
+  const api = { filter, datum, sok, rensa, summering, sortera, flik, flikar, falt: () => falt(), allaFlikar, tabell, allaSidor, klicka };
   const start = fn => {
     const s = window.__esKlick = { klar: false, status: 'startat', resultat: null, fel: null };
     Promise.resolve().then(() => fn(api))
