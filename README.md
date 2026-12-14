@@ -33,17 +33,28 @@ Uppdatera med `/plugin marketplace update eazystock-skills`. Automatisk uppdater
 den under `/plugin` → Marketplaces. Claude Code provar SSH först. Vill du gå direkt på HTTPS, sätt miljövariabeln
 `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
 
-## Använda i Claude-appen
+## Installera i Claude-appen
 
-Skillsen fungerar också som vanliga skills i Claude-appen (claude.ai och skrivbordsappen). Packa dem till en zip per
-skill:
+Pluginet installeras från samma marketplace i Claude-appen (claude.ai och skrivbordsappen):
+
+1. Gå till **Customize → Plugins**.
+2. Välj **Add → Add marketplace** och ange `https://github.com/PolrSE/eazystock-skills` (eller `PolrSE/eazystock-skills`).
+   Repot är publikt, så det behövs ingen GitHub-koppling.
+3. Öppna marketplacen och installera **eazystock-skills**.
+4. Slå på **Sync automatically** för marketplacen, så kommer nya versioner in av sig själva.
+
+Knapparnas namn kan skilja lite mellan versioner av appen. På Team och Enterprise kan en administratör ha stängt av att
+användare lägger till egna marketplaces. Webbskillen kräver att Claude in Chrome är påslaget i appen.
+
+### Reserv: ladda upp skills som zip
+
+Går det inte att lägga till marketplacen kan skillsen laddas upp en och en. Packa dem till en zip per skill:
 
 ```powershell
 .\tools\Pack-Skills.ps1
 ```
 
-Ladda sedan upp filerna i `dist/` under Skills i appens inställningar. Webbskillen kräver att Claude in Chrome är
-påslaget i appen.
+Ladda sedan upp filerna i `dist/` under Skills i appens inställningar. Uppladdade skills uppdateras inte av sig själva.
 
 ## Regler för innehållet
 
