@@ -14,6 +14,29 @@ Resten av den här filen gäller Classic. Go beskrivs i [references/go.md](refer
 Båda går bra att läsa med webbläsarverktygen om man vet hur sidorna är byggda. Den här skillen visar hur du hittar rätt, läser av värden och
 undviker att ändra något av misstag. Domänkunskapen finns i eazystock-grunder, eazystock-prognos och eazystock-larm.
 
+## Läget: Go (Evolution UI) eller Classic
+
+Håll reda på vilket gränssnitt du är i, hela tiden. Samma vy, knapp eller fält kan heta olika, finnas i bara det ena
+eller fungera olika, och kontot kan sakna roller för Go. Läget avgörs av adressen:
+
+| Läge | Adress | Betyder |
+| --- | --- | --- |
+| Go (Evolution UI) | `/go/...` | Nya gränssnittet. Skripten `las-go-*.js` och Go-läget i `las-orderforslag.js`. |
+| Classic | `/views/...` | Gamla gränssnittet. `classic.js`, `las-falt.js`, `las-tabell.js`, `lista-*.js` och rapportskripten. |
+| Go spärrat | `/go/non-compliant-account` | Kontot saknar roller för Go (*EazyStock Evolution: …*). Det ordnar EazyStock support. Arbeta i Classic så länge. |
+| Inloggning | `/views/security/login/...` | Be användaren logga in. Logga aldrig in själv. |
+
+- **Alla skript kontrollerar läget först.** Står sidan i fel läge returnerar skriptet `{ lage, fel }` med vad som ska
+  göras, i stället för ett tomt eller missvisande resultat. Lyckade resultat har `lage`, eller nämner läget i
+  "startat i …". API-skripten (`api-*.js`, `las-guide.js`, `las-orderforslag.js`) fungerar i både Go och Classic,
+  men inte på Go:s spärrsida. Ändra inte kontrollen för att komma runt den.
+- **Säg alltid i svaret vilket läge du läste i**, t.ex. "läst i Classic via API:t". Det som bara finns i Go, t.ex.
+  raderna i *Recommended orders* i Go:s Item details och AI explanations, går inte att läsa när Go är spärrat. Säg
+  det i stället för att fylla i luckan.
+- **Ange menyvägar för användarens läge.** Använder kunden Go, ge Go-vägen. Använder kunden Classic, ge Classic-vägen.
+  Vet du inte vilket, fråga eller ge båda.
+- **Byt inte läge i tysthet.** Behöver du gå från Go till Classic, säg det.
+
 ## Regeln: bara läsa
 
 Kundens ES är produktion, och sidfoten visar "Production environment". Orderförslag, parametrar och larm används i

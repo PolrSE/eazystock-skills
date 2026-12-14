@@ -5,6 +5,26 @@
 // sokbar = true betyder att listan hämtar fler alternativ från servern när man skriver,
 // så `alternativ` kan vara ofullständig.
 (() => {
+  // Läget: Go (Evolution UI, /go/) eller Classic (/views/). Samma kontroll i alla skript, se eazystock-webb *Läget*.
+  // Skriptet kör bara i lägena i KRAVER och säger annars vilket läge sidan är i och vad som ska göras.
+  const LAGE = (() => {
+    const p = location.pathname;
+    if (/\/login/i.test(p) || /\bLogin$/.test(document.title)) return 'inloggning';
+    if (p.startsWith('/go/non-compliant-account')) return 'go-sparrat';
+    if (p === '/go' || p.startsWith('/go/')) return 'go';
+    if (p.startsWith('/views/')) return 'classic';
+    return 'okant';
+  })();
+  const LAGE_NAMN = { go: 'Go (Evolution UI)', classic: 'Classic', 'go-sparrat': 'Go, spärrat för kontot', inloggning: 'inloggningssidan', okant: 'okänd sida' };
+  const KRAVER = ['classic'];
+  if (!KRAVER.includes(LAGE)) {
+    const gor = {
+      inloggning: 'Be användaren logga in och kör igen.',
+      'go-sparrat': 'Kontot saknar roller för Go (EazyStock Evolution), det ordnar EazyStock support.'
+        + (KRAVER.includes('classic') ? ' Öppna Classic (/views/...) och kör igen.' : ' Använd Classic-varianten av skriptet.'),
+    }[LAGE] || `Skriptet fungerar bara i ${KRAVER.map(l => LAGE_NAMN[l]).join(' och ')}. Öppna rätt vy och kör igen.`;
+    return { lage: LAGE, fel: `Fel läge: sidan är ${LAGE_NAMN[LAGE]}. ${gor}` };
+  }
   // Tecken i Unicodes privata område (\p{Co}) är ikoner från ES ikontypsnitt, inte text.
   const ren = s => (s || '').replace(/\p{Co}/gu, '').replace(/\s+/g, ' ').trim();
   const html2text = h => ren(new DOMParser().parseFromString(h || '', 'text/html').body.textContent);

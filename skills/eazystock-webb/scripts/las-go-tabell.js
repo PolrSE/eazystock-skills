@@ -6,6 +6,26 @@
 // AG Grid ritar bara de rader och kolumner som syns. Med 25 rader per sida kommer alla rader med, men vid många
 // kolumner kan de längst till höger saknas. Jämför `kolumner` med vad du väntar dig.
 (() => {
+  // Läget: Go (Evolution UI, /go/) eller Classic (/views/). Samma kontroll i alla skript, se eazystock-webb *Läget*.
+  // Skriptet kör bara i lägena i KRAVER och säger annars vilket läge sidan är i och vad som ska göras.
+  const LAGE = (() => {
+    const p = location.pathname;
+    if (/\/login/i.test(p) || /\bLogin$/.test(document.title)) return 'inloggning';
+    if (p.startsWith('/go/non-compliant-account')) return 'go-sparrat';
+    if (p === '/go' || p.startsWith('/go/')) return 'go';
+    if (p.startsWith('/views/')) return 'classic';
+    return 'okant';
+  })();
+  const LAGE_NAMN = { go: 'Go (Evolution UI)', classic: 'Classic', 'go-sparrat': 'Go, spärrat för kontot', inloggning: 'inloggningssidan', okant: 'okänd sida' };
+  const KRAVER = ['go'];
+  if (!KRAVER.includes(LAGE)) {
+    const gor = {
+      inloggning: 'Be användaren logga in och kör igen.',
+      'go-sparrat': 'Kontot saknar roller för Go (EazyStock Evolution), det ordnar EazyStock support.'
+        + (KRAVER.includes('classic') ? ' Öppna Classic (/views/...) och kör igen.' : ' Använd Classic-varianten av skriptet.'),
+    }[LAGE] || `Skriptet fungerar bara i ${KRAVER.map(l => LAGE_NAMN[l]).join(' och ')}. Öppna rätt vy och kör igen.`;
+    return { lage: LAGE, fel: `Fel läge: sidan är ${LAGE_NAMN[LAGE]}. ${gor}` };
+  }
   // Ikoner är Material-ligaturer (t.ex. "edit", "drag_indicator") och syns som text. Ta bort dem innan texten läses.
   const text = el => {
     if (!el) return '';
@@ -53,5 +73,5 @@
   const sida = del(/^Page \d[\d,]* of \d[\d,]*$/);
   const poster = del(/^\d[\d,]* - \d[\d,]* of \d[\d,]* records?$/);
 
-  return { kolumner, rader: [...rader.keys()].sort((a, b) => a - b).map(k => rader.get(k)), flikar, sida, poster };
+  return { lage: LAGE, kolumner, rader: [...rader.keys()].sort((a, b) => a - b).map(k => rader.get(k)), flikar, sida, poster };
 })()
