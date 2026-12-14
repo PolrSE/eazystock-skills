@@ -1,6 +1,6 @@
 {
   "name": "eazystock-skills",
-  "version": "2026.12.5",
+  "version": "2026.12.6",
   "description": "EazyStock (Syncron) för konsulter och slutanvändare: hur ES räknar prognos, lagerpolicy och påfyllnad, varför ES vill köpa en artikel, vad larmen betyder, filintegrationen, hur man läser i ES-webben med webbläsaren, hur man analyserar överlager och föreslår parameterändringar och hur man lär upp användare med ramar direkt i gränssnittet.",
   "author": {
     "name": "Polr AB"

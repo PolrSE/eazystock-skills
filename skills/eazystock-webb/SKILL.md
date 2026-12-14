@@ -111,11 +111,12 @@ för ett villkor, och lägg par som objekt eller listor i stället för `id=vär
 ## Skripten
 
 Alla skript läser bara. Läslogiken är verifierad mot NES 26.20.0. Starta-och-läs-av-läget i `las-guide.js` och
-API-skripten är nytt och inte provkört mot NES. De sex första gäller Classic, de två i mitten Go och de två sista det
+API-skripten är nytt och inte provkört mot NES. De sju första gäller Classic, de två i mitten Go och de två sista det
 interna API:t (fungerar från både Classic och Go).
 
 | Skript | Gör | Använd när |
 | --- | --- | --- |
+| [classic.js](scripts/classic.js) | Klickar och läser i flera steg i ett anrop: sätter filter, söker, hämtar hela summeringen, bläddrar igenom alla sidor, byter flik och läser alla flikar. Klickar bara knappar på en vitlista | Allt som annars kräver många klick i Classic, se *Klicka i ES* |
 | [las-falt.js](scripts/las-falt.js) | Flik, sektion, etikett, värde, typ och hjälptext för alla fält i den aktiva fliken, plus vilka flikar som inte är laddade | Parametrar, filter, artikeldata |
 | [las-tabell.js](scripts/las-tabell.js) | Kolumner och rader (högst 200) i resultattabellerna, sidinfo och summeringstexten | Sökresultat, larmlistor |
 | [lista-kolumner.js](scripts/lista-kolumner.js) | Alla kolumner i Column configuration, grupperade, och vilka som är synliga | Välja kolumner i Items innan sökning eller export |
@@ -208,6 +209,33 @@ Det här behöver du när ett skript ger tomt resultat eller när du skriver ett
   Utan det går de inte att jämföra.
 
 ## Klicka i ES
+
+**Använd [classic.js](scripts/classic.js) i första hand.** Det klickar i sidan med JavaScript och väntar in ES
+AJAX-svar via `jsf.ajax`, i stället för att ta ett varv med `find`, klick och skärmbild per steg. Skicka filen till
+`javascript_tool` (den lägger funktionerna i `window.esk`), starta sedan ett jobb och läs av det:
+
+```js
+esk.start(async e => {
+  await e.filter('Alert type', 'Large positive trend');   // listfält: text eller lista med texter, [] tömmer
+  await e.sok();
+  return { summering: await e.summering(), rader: (await e.allaSidor(500)).rader };
+})
+```
+
+Läs av med `esk.status()` tills `klar` är `true`. I Worksheet ger `esk.start(e => e.allaFlikar())` fälten i alla
+flikar, även nästlade, per fliksökväg. Flikar som heter lika får nummer, t.ex. `Forecast#2`. Kör skriptet igen efter
+varje navigering.
+
+Spärren: `klicka` tar bara Search, Clear, Advanced search, flikar, bläddring, "Click to show full summary" och
+stäng/avbryt. Allt annat (Save, Update, Export, Single item processing, Changelog …) ger ett fel. Gå inte runt
+spärren. Behöver något annat klickas: fråga användaren och klicka manuellt efter ett uttryckligt ok. Skriptet ändrar
+sökfiltren, och Classic minns dem för användaren, så säg vilka filter du lämnat kvar.
+
+Uppmätt i NES 26.20.0 (inbyggda webbläsaren): filter, sökning och summering i Item alerts tog 3 s, att bläddra 6
+sidor 4 s, och alla 6 flikar i Worksheet 6 s. Datumintervall och sökbara listfält (`data-searchable`) är inte
+provkörda. Skriptet bygger på starta-och-läs-av-mönstret ovan och är inte provat i Claude in Chrome.
+
+Klickar du manuellt i stället:
 
 - **Ref:ar blir inaktuella efter AJAX-uppdateringar.** Gör en ny `find` före varje klick efter en sökning eller ett
   flikbyte.
