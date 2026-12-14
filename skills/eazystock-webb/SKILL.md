@@ -311,6 +311,13 @@ till guidesidan när du återger en regel eller rekommendation, men återge med 
   Se eazystock-larm.
 - Alla tal i ES gäller den senaste beräkningen. Ändringar som gjorts i dag syns oftast först efter nattens körning.
   Forecast adjustments gäller direkt, item overrides efter nästa beräkning.
+- **Pågående omräkning syns inte i Scheduler.** I en delad miljö (t.ex. se01) syns en manuellt startad processing,
+  som *Single WHS*, ofta inte under *Scheduler* eller *Execution history*. Det tecken som finns är en gul toast,
+  *Items in selected warehouses are being processed*, på sidor som visar artiklar, t.ex. Item alerts. Den kommer inte
+  med i `find` eller `get_page_text`. Läs den med JavaScript:
+  `[...document.querySelectorAll('#syncToastContainer [data-toast-name]')].map(t => t.dataset.toastName)`
+  ger `["WAREHOUSE_BEING_PROCESSED"]` medan körningen pågår. Larmen kan då redan ha fått dagens beräkningsdatum,
+  så larm och prognoser är ett mellanläge. Dra inga slutsatser förrän toasten är borta.
 - Menyerna och vyerna beror på användarens behörighet. Saknas en vy kan det vara behörigheten, inte fel URL.
 - Classic minns filtervärden mellan vyerna under inloggningen. Ett *Item*-filter som sattes i Items fanns kvar i Risk
   of run-out och i Forecast adjustments. Kontrollera filtren innan du läser en summering.
