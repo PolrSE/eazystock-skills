@@ -265,7 +265,28 @@
       kolumner,
       sida: aktuell ? ren(aktuell.textContent) : '',
       summering: summeringText(t),
-      rader: rader.map(r => Object.fromEntries([...r.cells].map((td, i) => [kolumner[i], ren(td.innerText)]))),
+      rader: rader.map(r => {
+        const rad = {};
+        [...r.cells].forEach((td, i) => {
+          const k = kolumner[i];
+          // Inmatningsfält (t.ex. Order quantity i Recommended orders) har värdet i value, inte i texten.
+          const inp = td.querySelector('input:not([type=hidden]):not([type=checkbox])');
+          let v = inp ? inp.value : ren(td.innerText);
+          // Avkortad text ("3925 - Al…") har hela texten i data-sync-tooltip {"text": [...]}.
+          if (/…$/.test(v)) {
+            const tt = json((td.querySelector('[data-sync-tooltip]') || { dataset: {} }).dataset.syncTooltip, {});
+            if (Array.isArray(tt.text) && tt.text.length) v = ren(tt.text.join(' '));
+          }
+          // Dold tooltip med ett annat värde (t.ex. beloppet i leverantörens valuta bakom "3 342 688,62 …").
+          const dold = td.querySelector('[id$="_tooltipValue"]');
+          if (dold) { rad[`${k} (tooltip)`] = ren(dold.textContent); v = v.replace(/\s*…$/, ''); }
+          rad[k] = v;
+        });
+        // Artikellänken ger ES interna id, samma id som las-orderforslag.js (ID) och Go använder.
+        const a = r.querySelector('a[href*="itemId="]');
+        if (a) rad.itemId = (a.getAttribute('href').match(/itemId=(\d+)/) || [])[1];
+        return rad;
+      }),
     };
   };
   const sok = async () => { await klicka('Search'); const t = tabell(); return { summering: t.summering, raderPaSidan: t.rader.length }; };
