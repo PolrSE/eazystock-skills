@@ -46,14 +46,20 @@ För "vilka orderförslag är viktigast?" eller "vad ska jag köpa först?".
    })
    ```
    Bläddra inte igenom alla sidor för en topplista. *Cov. at due* är täckningen i dagar när ordern kommer fram:
-   negativt betyder brist före leverans. Sortera stigande ger de mest brådskande först. Många rader har bara några
-   kronors värde, så väg samman de två listorna: brist före leverans i VAU-klass A–B och höga belopp först.
+   negativt betyder brist före leverans. Sortera stigande ger de mest brådskande först. Sida 1 av den listan består
+   ofta bara av billiga C-artiklar med lång ledtid. Utgå därför från listan sorterad på Value och lyft fram raderna med
+   negativ *Cov. at due*, särskilt i VAU-klass A–B. Varje rad har `itemId` (till steg 4), `Order quantity` och,
+   när beloppet också finns i leverantörens valuta, `Value (tooltip)`.
 3. **Go (Evolution UI):** *Order lines* har samma uppgifter i AG Grid. Läs med `las-go-tabell.js`. Sortering i Go
    är inte provkörd.
 4. **Djupläs de tre till fem viktigaste** med `las-orderforslag.js` (API-läge med `ID` från artikellänken) och
    förklara dem enligt stegen nedan.
 5. **Svara** med summeringen (antal rader och totalt värde), listan med varför varje rad är viktig, vad som bör
    kontrolleras (leverantör saknas, `(Saknas)` med runda värden, orimligt stora belopp) och i vilket läge du läste.
+   Jämför alltid inköpspriset (`Value` / `Order quantity`) med styckkostnaden (`details.unitCost`). I ett test var
+   den största raden i kronor en C-artikel med styckkostnad 1,71 kr och inköpspris cirka 470 kr. VAU-klassen, och
+   därmed servicegraden, räknas på styckkostnaden, så en artikel kan vara en av de dyraste att köpa men ändå
+   klassas som C.
 
 ## 1. Hitta artikeln
 

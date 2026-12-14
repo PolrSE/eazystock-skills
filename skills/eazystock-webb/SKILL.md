@@ -250,7 +250,9 @@ flikar, även nästlade, per fliksökväg. Flikar som heter lika får nummer, t.
 varje navigering.
 
 **Sortera i stället för att bläddra.** Frågor om "störst", "viktigast", "mest bråttom" eller "först" löses med
-`e.sortera('Value', 'desc')` och sida 1. Sorteringen görs på servern över alla rader, så sida 1 är den riktiga
+`e.sortera('Value', 'desc')` och sida 1. `tabell()` ger per rad även `itemId` (ES interna id från artikellänken),
+värden i inmatningsfält (t.ex. *Order quantity*), hela texten bakom avkortade celler ("3925 - Al…") och dolda
+tooltipvärden som `<kolumn> (tooltip)`, t.ex. beloppet i leverantörens valuta. Sorteringen görs på servern över alla rader, så sida 1 är den riktiga
 toppen. `allaSidor` klickar en gång per sida; använd den bara när du behöver alla rader (räkna, gruppera). Säg till
 användaren innan du bläddrar igenom många sidor.
 
