@@ -10,6 +10,26 @@
 // window.__esGuide.resultat (text) eller JSON.stringify(window.__esGuide). VANTA = true ger det gamla beteendet.
 // Starta-och-läs-av-läget i det här skriptet är inte provkört mot NES.
 (() => {
+  // Läget: Go (Evolution UI, /go/) eller Classic (/views/). Samma kontroll i alla skript, se eazystock-webb *Läget*.
+  // Skriptet kör bara i lägena i KRAVER och säger annars vilket läge sidan är i och vad som ska göras.
+  const LAGE = (() => {
+    const p = location.pathname;
+    if (/\/login/i.test(p) || /\bLogin$/.test(document.title)) return 'inloggning';
+    if (p.startsWith('/go/non-compliant-account')) return 'go-sparrat';
+    if (p === '/go' || p.startsWith('/go/')) return 'go';
+    if (p.startsWith('/views/')) return 'classic';
+    return 'okant';
+  })();
+  const LAGE_NAMN = { go: 'Go (Evolution UI)', classic: 'Classic', 'go-sparrat': 'Go, spärrat för kontot', inloggning: 'inloggningssidan', okant: 'okänd sida' };
+  const KRAVER = ['go', 'classic'];
+  if (!KRAVER.includes(LAGE)) {
+    const gor = {
+      inloggning: 'Be användaren logga in och kör igen.',
+      'go-sparrat': 'Kontot saknar roller för Go (EazyStock Evolution), det ordnar EazyStock support.'
+        + (KRAVER.includes('classic') ? ' Öppna Classic (/views/...) och kör igen.' : ' Använd Classic-varianten av skriptet.'),
+    }[LAGE] || `Skriptet fungerar bara i ${KRAVER.map(l => LAGE_NAMN[l]).join(' och ')}. Öppna rätt vy och kör igen.`;
+    return { lage: LAGE, fel: `Fel läge: sidan är ${LAGE_NAMN[LAGE]}. ${gor}` };
+  }
   const UT = '__esGuide';
   const VANTA = false;
   const SOK = '';
@@ -71,5 +91,5 @@
     e => { tillstand.fel = String((e && e.message) || e); tillstand.status = 'fel'; },
   ).finally(() => { tillstand.klar = true; });
   if (VANTA) return jobb.then(() => tillstand.resultat ?? tillstand.fel);
-  return 'startat. Läs av med window.' + UT + '.resultat när window.' + UT + '.klar är true.';
+  return 'startat i ' + LAGE_NAMN[LAGE] + '. Läs av med window.' + UT + '.resultat när window.' + UT + '.klar är true.';
 })()

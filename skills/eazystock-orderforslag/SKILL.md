@@ -21,6 +21,13 @@ eazystock-webb. Den här skillen innehåller det som behövs för just orderför
 - **Kunddata stannar i samtalet.** Visa förklaringen i chatten. Publicera den inte som delbar sida eller artifact
   utan att användaren ber om det, och lägg aldrig in kunddata i ett repo.
 
+## Läget
+
+Kontrollera först om du är i Go (Evolution UI, `/go/`) eller Classic (`/views/`), se eazystock-webb, *Läget*.
+Skriptet kontrollerar det också och säger till om sidan är fel. Skriv alltid i svaret vilket läge underlaget kommer
+från. I Classic, eller när Go är spärrat, läses förslaget inte (`forslag` saknas). Säg då att raden i *Recommended
+orders* inte är läst, och läs den i Classic om frågan gäller antalet.
+
 ## 1. Hitta artikeln
 
 Item details i Go har adressen `/go/item-details?id=<id>`. `id` är ES interna id, inte artikelkoden.
