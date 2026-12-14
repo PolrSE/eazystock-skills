@@ -232,8 +232,10 @@ spärren. Behöver något annat klickas: fråga användaren och klicka manuellt 
 sökfiltren, och Classic minns dem för användaren, så säg vilka filter du lämnat kvar.
 
 Uppmätt i NES 26.20.0 (inbyggda webbläsaren): filter, sökning och summering i Item alerts tog 3 s, att bläddra 6
-sidor 4 s, och alla 6 flikar i Worksheet 6 s. Datumintervall och sökbara listfält (`data-searchable`) är inte
-provkörda. Skriptet bygger på starta-och-läs-av-mönstret ovan och är inte provat i Claude in Chrome.
+sidor 4 s, och alla 6 flikar i Worksheet 6 s. Datumintervall, flerval och sökbara listfält (`data-searchable`, t.ex.
+Warehouse och Demand type) fungerar också. Att välja i en sökbar lista tar 1–2,5 s per värde, eftersom listan
+hämtar alternativen från servern. I sökbara listor returnerar `filter` och `falt` ibland id:t (t.ex. `ERRATIC`) i
+stället för texten. Skriptet bygger på starta-och-läs-av-mönstret ovan och är inte provat i Claude in Chrome.
 
 Klickar du manuellt i stället:
 

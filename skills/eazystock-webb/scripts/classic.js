@@ -158,7 +158,9 @@
     const lista = (Array.isArray(varden) ? varden : [varden]).map(ren).filter(Boolean);
     if (!flera && lista.length > 1) throw new Error('Fältet tar bara ett värde');
     const rensa = komp.querySelector('.sl-clear');
-    if (json(dolt.value, []).length && rensa) await medVanta(() => rensa.click());
+    // Att rensa en lista sker i webbläsaren utan AJAX, så vänta bara kort på att något startar. Att välja ett
+    // alternativ i en sökbar lista startar däremot AJAX-anrop, så där gäller full väntan.
+    if (json(dolt.value, []).length && rensa) await medVanta(() => rensa.click(), 300);
     const ddId = `${dolt.id}@dropdown`;
     const stang = () => {
       const dd = document.getElementById(ddId);
@@ -194,7 +196,7 @@
     if (komp && komp.classList.contains('input-t-select')) {
       if (varde === '' || (Array.isArray(varde) && !varde.length)) {
         const r = komp.querySelector('.sl-clear');
-        if (r && synlig(r)) await medVanta(() => r.click());
+        if (r && synlig(r)) await medVanta(() => r.click(), 300);
         return { etikett, varde: lasKomponent(komp) };
       }
       return { etikett, varde: await valjILista(komp, varde) };
